@@ -94,9 +94,9 @@ select:focus-visible {
 
 .tile {
   display: block;
-  width: calc(var(--thumb-h) * var(--r));
+  width: 100%;
   max-width: 100%;
-  height: var(--thumb-h);
+  height: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -536,6 +536,7 @@ select:focus-visible {
     btn.type = "button";
     btn.className = "tile";
     btn.dataset.i = String(i);
+    li.dataset.r = String(item.w / item.h);
     btn.style.setProperty("--r", (item.w / item.h).toFixed(4));
     btn.setAttribute("aria-label", item.alt || "Photo " + (i + 1) + " of " + current.length);
     if (item.src) {
@@ -556,6 +557,41 @@ select:focus-visible {
     return li;
   }
 
+  function justify() {
+    const lis = Array.prototype.slice.call(grid.children);
+    if (!lis.length) return;
+    const styles = getComputedStyle(grid);
+    const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+    const base = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--thumb-h")) || 120;
+    const width = grid.clientWidth;
+    let row = [], ratios = 0;
+
+    function flush() {
+      if (!row.length) return;
+      const available = width - gap * (row.length - 1);
+      const scale = available / (base * ratios);
+      let x = 0;
+      row.forEach(function (li, i) {
+        const r = Number(li.dataset.r);
+        const h = base * scale;
+        const w = i === row.length - 1 ? width - x : h * r;
+        li.style.width = w + "px";
+        li.style.height = h + "px";
+        x += w + gap;
+      });
+      row = [];
+      ratios = 0;
+    }
+
+    lis.forEach(function (li) {
+      const r = Number(li.dataset.r);
+      if (row.length && base * (ratios + r) + gap * row.length > width + 0.5) flush();
+      row.push(li);
+      ratios += r;
+    });
+    flush();
+  }
+
   function render(year) {
     currentYear = year;
     current = list(year);
@@ -563,7 +599,14 @@ select:focus-visible {
     document.title = SITE.name + " / " + year;
     grid.setAttribute("aria-label", "Photos from " + year);
     grid.replaceChildren.apply(grid, current.map(tileFor));
+    justify();
   }
+
+  let resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(justify, 100);
+  });
 
   function yearFromHash() {
     const h = location.hash.slice(1);
