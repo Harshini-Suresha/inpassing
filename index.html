@@ -28,7 +28,7 @@ body {
   font-family: var(--font-mono);
   font-size: 15px;
   line-height: 1.4;
-  padding-block: 8px 16px;
+  padding-block: 16px 56px;
   padding-left: max(18px, env(safe-area-inset-left, 0px));
   padding-right: max(18px, env(safe-area-inset-right, 0px));
 }
@@ -82,18 +82,19 @@ select:focus-visible {
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.grid li { min-width: 0; max-width: 100%; }
+.grid li { flex: none; max-width: 100%; }
 
 .tile {
   display: block;
-  width: 100%;
+  width: calc(var(--thumb-h) * var(--r));
   max-width: 100%;
   height: var(--thumb-h);
   margin: 0;
@@ -116,7 +117,7 @@ select:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  margin-top: 12px;
+  margin-top: 48px;
   font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--dim);
