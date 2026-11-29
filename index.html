@@ -566,15 +566,17 @@ select:focus-visible {
     const width = grid.clientWidth;
     let row = [], ratios = 0;
 
-    function flush() {
+    function flush(last) {
       if (!row.length) return;
       const available = width - gap * (row.length - 1);
-      const scale = available / (base * ratios);
+      const natural = available / (base * ratios);
+      const scale = last ? Math.min(1, natural) : natural;
+      const fill = !last;
       let x = 0;
       row.forEach(function (li, i) {
         const r = Number(li.dataset.r);
         const h = base * scale;
-        const w = i === row.length - 1 ? width - x : h * r;
+        const w = fill && i === row.length - 1 ? width - x : h * r;
         li.style.width = w + "px";
         li.style.height = h + "px";
         x += w + gap;
@@ -585,11 +587,11 @@ select:focus-visible {
 
     lis.forEach(function (li) {
       const r = Number(li.dataset.r);
-      if (row.length && base * (ratios + r) + gap * row.length > width + 0.5) flush();
+      if (row.length && base * (ratios + r) + gap * row.length > width + 0.5) flush(false);
       row.push(li);
       ratios += r;
     });
-    flush();
+    flush(true);
   }
 
   function render(year) {
